@@ -1,0 +1,19 @@
+﻿MediaPipe Tasks Vision 0.10.35 and the bundled Google MediaPipe Pose Landmarker
+Lite, Hand Landmarker Full and Face Landmarker models are distributed under
+the Apache License, Version 2.0. See LICENSE-MEDIAPIPE.txt.
+
+Google MediaPipe runtime source and license:
+https://github.com/google-ai-edge/mediapipe/tree/v0.10.35
+https://github.com/google-ai-edge/mediapipe/blob/v0.10.35/LICENSE
+
+Pinned model sources:
+https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task
+https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+
+Model provenance and license references:
+https://huggingface.co/litert-community/MediaPipe-PoseLandmarker-Lite
+https://huggingface.co/litert-community/MediaPipe-HandLandmarker-Full
+https://huggingface.co/litert-community/MediaPipe-FaceLandmarker
+
+The 3D mannequin and installation icons are project-authored assets.
