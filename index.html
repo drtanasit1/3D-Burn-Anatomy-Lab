@@ -6,11 +6,11 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/app-192.png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-180.png">
-<meta name="referrer" content="no-referrer"><title>3D Burn Anatomy Lab V0.6.2-E</title>  <script type="module" crossorigin src="./assets/index-yuTVV6oY.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Peyi7BjJ.css">
+<meta name="referrer" content="no-referrer"><title>3D Burn Anatomy Lab V0.6.2-E.1</title>  <script type="module" crossorigin src="./assets/index-DUqICVGi.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DwRZjhz_.css">
 </head>
 <body>
-<header><h1>3D Burn Anatomy Lab <small>V0.6.2-E</small></h1><p>Research and Educational Prototype &mdash; Not for Clinical Decision Making.</p></header>
+<header><h1>3D Burn Anatomy Lab <small>V0.6.2-E.1</small></h1><p>Research and Educational Prototype &mdash; Not for Clinical Decision Making.</p></header>
 <nav id="progress" aria-label="Anatomy workflow progress">
   <ol>
     <li><button data-step-link="1" aria-current="step"><span>1</span> Photo</button></li>
@@ -31,11 +31,21 @@
 </div>
 <dialog id="camera-dialog" aria-label="Camera capture"><video id="video" autoplay muted playsinline></video>
 <div class="controls"><button id="take">Take Photo</button><button id="cancel-camera">Cancel</button></div></dialog>
-<div id="workspace" data-show="1 2">
+<div id="compact-header" hidden>
+ <button id="compact-back" data-copy-action="step-back" aria-label="Back to Photo">Back</button>
+ <div id="compact-status"><output id="compact-tool-status" role="status"></output></div>
+ <button id="compact-next" data-copy-action="step-next" class="primary" aria-label="Next to Review">Review</button>
+ <nav aria-label="Viewer mode">
+  <button data-viewer="photo" aria-pressed="false">Photo</button>
+  <button data-viewer="compare" aria-pressed="true">Compare</button>
+  <button data-viewer="model" aria-pressed="false">3D Model</button>
+ </nav>
+</div>
+<div id="workspace" data-show="1 2" data-viewer="compare">
 <section id="photo" aria-labelledby="photo-title">
 <div class="controls headline"><h2 id="photo-title">Photograph</h2><output id="dimensions"></output></div>
 <div class="controls tools" aria-label="Photo tools">
-<button id="fit" data-photo>Fit View</button><label class="inline">Zoom <input id="zoom" data-photo type="range" min="1" max="8" step=".05" value="1"><output id="zoom-value">100%</output></label>
+<button id="fit" data-photo>Fit View</button><label class="inline" id="zoom-label">Photo zoom <input id="zoom" data-photo type="range" min="1" max="8" step=".05" value="1"><output id="zoom-value">100%</output></label>
 <button data-tool="pan" data-photo aria-pressed="true">Pan</button><button data-tool="add" data-photo data-show="2" aria-pressed="false">Place</button><button data-tool="move" data-photo data-show="2" aria-pressed="false">Move</button>
 </div>
 <label class="inline landmark-type" data-show="2">Landmark type <select id="landmark-type" data-photo></select></label>
@@ -78,24 +88,42 @@
 </div>
 <div class="model-presets" aria-label="Mannequin views"></div>
 <p class="help" id="model-help">Drag or use arrow keys to rotate. Pinch, scroll or use + and - to zoom. Drag with two fingers, the right mouse button or Shift to pan.</p>
-<p class="help">Patient left is blue. Patient right is tan. Selected regions are green.</p>
+<p class="help" id="model-legend">Patient left is blue. Patient right is tan. Selected regions are green.</p>
 </div>
 <div id="body-fallback">
 <div class="controls"><button data-view="anterior" aria-pressed="true">Anterior</button><button data-view="posterior" aria-pressed="false">Posterior</button></div>
 <p id="fallback-status" class="help" role="status"></p>
 <svg id="body-diagram" viewBox="0 0 240 390" role="group" aria-label="Anterior body region diagram"></svg>
 </div>
-<div class="controls"><label class="inline">Region list <select id="region-list"></select></label><button id="toggle-region">Toggle Region</button></div>
+<div class="controls"><label class="inline" id="region-list-label">Region list <select id="region-list"></select></label><button id="toggle-region">Toggle Region</button></div>
 <output id="region-selection" aria-live="polite"></output>
 <div class="controls actions"><button id="region-undo" disabled>Undo Selection</button><button id="region-reset" disabled>Reset Selection</button></div>
 </div>
 </section>
 </div>
+<div id="compact-tools" aria-label="Anatomy tools" hidden>
+ <button data-group="region" aria-controls="tool-region" aria-expanded="false">Region</button>
+ <button data-group="landmarks" aria-controls="tool-landmarks" aria-expanded="false">Landmarks</button>
+ <button data-group="view" aria-controls="tool-view" aria-expanded="false">View</button>
+ <button data-group="ai" aria-controls="tool-ai" aria-expanded="false">AI</button>
+ <div id="compact-direct"></div>
+</div>
+<div id="tool-panels" hidden>
+ <button id="tool-dismiss" aria-label="Close tool panel"></button>
+ <section id="tool-region" class="tool-panel" aria-label="Region tools" hidden></section>
+ <section id="tool-landmarks" class="tool-panel" aria-label="Landmark tools" hidden><button id="compact-skip" data-copy-action="step-skip">Skip Landmarks</button></section>
+ <section id="tool-view" class="tool-panel" aria-label="Viewer tools" hidden>
+  <div class="controls"><button id="model-fit">Fit Model</button><button data-model-zoom="+" aria-label="Zoom model in">3D +</button><button data-model-zoom="-" aria-label="Zoom model out">3D -</button></div>
+ </section>
+ <section id="tool-ai" class="tool-panel" aria-label="AI tools" hidden>
+  <button id="clear-suggestions" data-close-tools>Clear Suggestions</button>
+ </section>
+</div>
 <p id="status" role="status">Import a JPEG or PNG to begin.</p>
 <section id="review" aria-label="Review and confirm" data-show="3">
+<div class="controls"><button id="review-incomplete">Next Incomplete</button><button id="review-export" data-photo>Export JSON</button></div>
 <div id="fields"></div>
 <p id="review-status" role="status"></p>
-<h2>Landmark correspondences</h2>
 <p id="landmark-status"></p>
 <p id="pair-count"></p>
 <ul id="pair-review"></ul>
@@ -111,7 +139,7 @@
 <div class="controls" data-show="2"><label><input type="checkbox" data-overlay="pose" checked> Pose overlay</label><label><input type="checkbox" data-overlay="hand" checked> Hand overlay</label><label><input type="checkbox" data-overlay="face" checked> Face overlay</label></div>
 <p id="ai-status" role="status">Analysis is optional.</p>
 <p id="ai-summary"></p>
-<details><summary>Evidence and model details</summary><ul id="ai-evidence"></ul></details>
+<details><summary>View Suggestions</summary><ul id="ai-evidence"></ul></details>
 </section>
 </main>
 <footer id="step-navigation" aria-label="Workflow navigation"><div class="controls">
